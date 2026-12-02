@@ -65,7 +65,7 @@ It only creates symlinks. Four more steps are run once per machine:
 | `config/rg/`        | ripgrep config (`$RIPGREP_CONFIG_PATH`)                          |
 | `config/vscode/`    | VS Code custom CSS                                               |
 | `git/`              | gitconfig, global gitignore, commit template, log helpers        |
-| `agents/`           | shared global `AGENTS.md` linked into Codex and Antigravity CLI  |
+| `agents/`           | shared global `AGENTS.md` and `PreToolUse` hooks for AI agents   |
 | `agy/`              | Antigravity CLI `settings.json` template, merge script, hooks    |
 | `claude/`           | Claude Code `settings.json` + `rules/` (into `~/.claude/`)       |
 | `codex/`            | Codex `config.toml` + `rules/` (into `~/.codex/`)                |
@@ -173,8 +173,9 @@ Verified badge. Then commit and confirm GitHub shows **Verified**.
 
 ## Claude Code
 
-Two things are managed: `~/.claude/settings.json` and the rule files under
-`~/.claude/rules/`. The rest of `~/.claude` is local state — `sessions/`,
+Three things are managed: `~/.claude/settings.json`, the rule files under
+`~/.claude/rules/`, and the git-push guard hook under `~/.claude/hooks/`.
+The rest of `~/.claude` is local state — `sessions/`,
 `projects/`, `history.jsonl`, `shell-snapshots/` — and is deliberately left
 alone, which is why `install.conf.yaml` links individual paths rather than the
 directory.
@@ -270,14 +271,15 @@ rules belong in AGENTS.md rather than being duplicated into skills.
 
 `codex/rules/common.rules` is linked as an individual file under
 `~/.codex/rules/`, alongside any locally managed command rules.
-It blocks sudo and prompts for rebase, push and PR creation outside the
-sandbox. Tests keep normal sandbox permissions; no blanket host-access grants
-are installed. Native `.rules` files are command policies, unlike the private
-Markdown instructions above. They do not provide file-read exclusions or the
-same wildcard matching as Claude permissions.
+It blocks sudo and prompts for rebase, pushes to `main`/`master` or with
+destructive flags (`--force`, `--delete`, `--all`, etc.), and PR creation
+outside the sandbox. Tests keep normal sandbox permissions; no blanket
+host-access grants are installed. Native `.rules` files are command policies,
+unlike the private Markdown instructions above. They do not provide file-read
+exclusions or the same wildcard matching as Claude permissions.
 With automatic review enabled, a `prompt` rule routes through approval review;
-it does not guarantee a human confirmation. The explicit rebase, push and PR authorization
-requirement also remains in AGENTS.md.
+it does not guarantee a human confirmation. The explicit rebase, protected-branch
+push and PR authorization requirement also remains in AGENTS.md.
 
 The private manifest also links a native CloudBase command policy. The work
 workspace `AGENTS.md` contains stack conventions and environment checks.
@@ -334,9 +336,13 @@ and model in a single right-aligned status line.
 
 Permission rules layer on top of `auto` mode (`deny > ask > allow`): destructive
 or high-risk commands (`sudo`, `git rebase`, `tcb`/`cloudbase` `env delete`,
-`api`, `secrets`, `npm run deploy-prod`) are denied, while `git push`,
-`gh pr create`, `tcb`, `cloudbase`, and `npx @cloudbase/cli` always prompt for
-confirmation. Because native `read_file` rules require absolute paths for the
+`api`, `secrets`, `npm run deploy-prod`) are denied, while `gh pr create`,
+`tcb`, `cloudbase`, and `npx @cloudbase/cli` always prompt for confirmation.
+Normal `git push` to non-`main`/`master` branches is allowed, while
+`agents/hooks/guard-git-push.py` (shared with Claude Code and registered in
+`agy/hooks.json`) forces confirmation for pushes targeting `main`/`master`,
+force pushes, remote branch deletions, multi-ref pushes, or unresolvable
+targets. Because native `read_file` rules require absolute paths for the
 terminal sandbox and do not support recursive glob patterns across nested
 subprojects, `agy/hooks.json` and `agy/hooks/block-sensitive-files.py` (linked
 under `~/.gemini/config/`) enforce a `PreToolUse` deny hook for `.env*`

@@ -13,7 +13,7 @@
     - ~/.gemini/config
     - ~/.gemini/antigravity-cli
 
-- clean: ["~", "~/.config", "~/.claude/rules", "~/.codex/rules", "~/.gemini/config", "~/.gemini/config/hooks", "~/.gemini/antigravity-cli"]
+- clean: ["~", "~/.config", "~/.claude/rules", "~/.claude/hooks", "~/.codex/rules", "~/.gemini/config", "~/.gemini/config/hooks", "~/.gemini/antigravity-cli"]
 
 - shell:
     # Without access the private submodule is skipped, not an error.
@@ -47,12 +47,14 @@
     ~/.claude/settings.json: claude/settings.json
     ~/.claude/statusline.sh: claude/statusline.sh
     ~/.claude/rules/common: claude/rules
+    ~/.claude/hooks/guard-git-push.py: agents/hooks/guard-git-push.py
     ~/.codex/AGENTS.md: agents/AGENTS.md
     ~/.codex/config.toml: codex/config.toml
     ~/.codex/rules/common.rules: codex/rules/common.rules
     ~/.gemini/config/AGENTS.md: agents/AGENTS.md
     ~/.gemini/config/hooks.json: agy/hooks.json
     ~/.gemini/config/hooks/block-sensitive-files.py: agy/hooks/block-sensitive-files.py
+    ~/.gemini/config/hooks/guard-git-push.py: agents/hooks/guard-git-push.py
     ~/.gemini/antigravity-cli/statusline.sh: agy/statusline.sh
     ~/.gemini/antigravity-cli/title.sh: agy/title.sh
     ~/.config/zsh: config/zsh

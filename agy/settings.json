@@ -13,11 +13,10 @@
   },
   "permissions": {
     "allow": [
-      "command(ssh-add -l)"
+      "command(ssh-add -l)",
+      "command(git push)"
     ],
     "ask": [
-      "command(git push)",
-      "command(regex:git -C .+ push)",
       "command(gh pr create)",
       "command(tcb)",
       "command(cloudbase)",

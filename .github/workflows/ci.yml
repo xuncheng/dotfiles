@@ -78,12 +78,14 @@ jobs:
           home = Path(os.environ["RUNNER_TEMP"]) / "home"
 
           expected_links = {
+              home / ".claude/hooks/guard-git-push.py": root / "agents/hooks/guard-git-push.py",
               home / ".codex/AGENTS.md": root / "agents/AGENTS.md",
               home / ".codex/config.toml": root / "codex/config.toml",
               home / ".codex/rules/common.rules": root / "codex/rules/common.rules",
               home / ".gemini/config/AGENTS.md": root / "agents/AGENTS.md",
               home / ".gemini/config/hooks.json": root / "agy/hooks.json",
               home / ".gemini/config/hooks/block-sensitive-files.py": root / "agy/hooks/block-sensitive-files.py",
+              home / ".gemini/config/hooks/guard-git-push.py": root / "agents/hooks/guard-git-push.py",
               home / ".gemini/antigravity-cli/statusline.sh": root / "agy/statusline.sh",
               home / ".gemini/antigravity-cli/title.sh": root / "agy/title.sh",
           }

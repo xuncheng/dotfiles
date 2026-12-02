@@ -2,5 +2,35 @@
 # Keep tests inside the sandbox rather than granting blanket host access.
 prefix_rule(pattern = ["sudo"], decision = "forbidden", justification = "Run without sudo or ask the user to perform the system administration step.", match = ["sudo ls"])
 prefix_rule(pattern = ["git", "rebase"], decision = "prompt", justification = "Rebase requires explicit user authorization because it rewrites history.", match = ["git rebase main"])
-prefix_rule(pattern = ["git", "push"], decision = "prompt", match = ["git push origin main"])
+# Normal pushes to non-main/master branches are governed by AGENTS.md and auto_review;
+# prefix_rule only matches left-to-right prefixes, so it guards common explicit
+# main/master targets and destructive flags while AGENTS.md + auto_review cover the rest.
+prefix_rule(
+    pattern = ["git", "push", ["origin", "upstream"], ["main", "master", "HEAD", "refs/heads/main", "refs/heads/master", "heads/main", "heads/master"]],
+    decision = "prompt",
+    justification = "Pushing to main, master, or implicit HEAD requires explicit user authorization.",
+    match = ["git push origin main", "git push origin master", "git push origin HEAD"],
+    not_match = ["git push origin feat/login"],
+)
+prefix_rule(
+    pattern = ["git", "push", ["-u", "--set-upstream"], ["origin", "upstream"], ["main", "master", "HEAD", "refs/heads/main", "refs/heads/master", "heads/main", "heads/master"]],
+    decision = "prompt",
+    justification = "Pushing to main, master, or implicit HEAD requires explicit user authorization.",
+    match = ["git push -u origin main", "git push --set-upstream origin master"],
+    not_match = ["git push -u origin feat/login"],
+)
+prefix_rule(
+    pattern = ["git", "push", ["-f", "--force", "--force-with-lease", "--force-if-includes", "-d", "--delete", "--all", "--branches", "--mirror", "--prune", "--tags", "--follow-tags"]],
+    decision = "prompt",
+    justification = "Force pushes, remote deletions, and multi-ref pushes require explicit user authorization.",
+    match = ["git push -f origin feat/login", "git push --force-with-lease origin feat/login", "git push --delete origin feat/login"],
+    not_match = ["git push origin feat/login"],
+)
+prefix_rule(
+    pattern = ["git", "push", ["-u", "--set-upstream", "origin", "upstream"], ["-f", "--force", "--force-with-lease", "--force-if-includes", "-d", "--delete", "--all", "--branches", "--mirror", "--prune", "--tags", "--follow-tags"]],
+    decision = "prompt",
+    justification = "Force pushes, remote deletions, and multi-ref pushes require explicit user authorization.",
+    match = ["git push -u -f origin feat/login", "git push origin --delete feat/login", "git push origin --tags"],
+    not_match = ["git push origin feat/login", "git push -u origin feat/login"],
+)
 prefix_rule(pattern = ["gh", "pr", "create"], decision = "prompt", match = ["gh pr create --draft"])
