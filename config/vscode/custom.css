@@ -1,10 +1,12 @@
 /* ------------ Reset Font Family ------------ */
 /* editor.fontLigatures reaches the editor body only, not the UI shell */
+/* NWID keeps Ioskeley Mono's symbols (arrows, bullets) single-cell wide */
 .mac,
 .windows,
 .linux {
-  font-family: 'Cartograph CF', 'SF Mono', monospace;
+  font-family: 'Ioskeley Mono', 'Sarasa Mono SC', 'SF Mono', monospace;
   font-variant-ligatures: none;
+  font-feature-settings: 'NWID' 1;
 }
 
 /* Form controls need targeting directly: the UA stylesheet's font shorthand

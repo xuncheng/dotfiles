@@ -48,6 +48,8 @@ brew "volta"
 brew "redis", restart_service: true
 
 # Fonts
+cask "font-ioskeley-mono"
+cask "font-sarasa-gothic"
 # The cask installs the non-Mono variant too, so postinstall deletes it
 cask "font-symbols-only-nerd-font",
      postinstall: "rm -f ~/Library/Fonts/SymbolsNerdFont-Regular.ttf \"$(brew --prefix)\"/Caskroom/font-symbols-only-nerd-font/*/SymbolsNerdFont-Regular.ttf"
